@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTL 역전 프로젝트: 인하 캠퍼스 키우기</title>
+  <style>
+    :root {
+      --inha-blue: #005BAC;
+      --inha-dark: #003A70;
+      --inha-light: #E8F2FC;
+      --accent: #00AEEF;
+      --gold: #F59E0B;
+      --ok: #10B981;
+      --warn: #EF4444;
+      --bg: #F3F6FA;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      transition: .15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--inha-blue); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button.primary { background: var(--inha-blue); color: #fff; border-color: var(--inha-blue); font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--inha-dark); }
+    button.accent { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 600; }
+    button.small { padding: 5px 9px; font-size: .82rem; border-radius: 8px; }
+
+    /* Intro Overlay */
+    #introOverlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: linear-gradient(135deg, #071A2F 0%, #003A70 55%, #005BAC 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .intro-box {
+      width: 100%; max-width: 720px;
+      background: rgba(255,255,255,.08); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 28px;
+    }
+    .intro-badge { display: inline-block; background: rgba(255,255,255,.16); padding: 4px 12px; border-radius: 999px; font-size: .85rem; margin-bottom: 10px; }
+    .cut-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .cut-card { background: rgba(0,0,0,.28); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,.14); }
+    .cut-card .emoji { font-size: 1.8rem; }
+    .gpa-banner {
+      display: flex; gap: 16px; justify-content: space-around; align-items: center;
+      background: rgba(239,68,68,.18); border: 1px solid rgba(252,165,165,.45);
+      border-radius: 14px; padding: 14px; margin: 14px 0 20px;
+    }
+    .gpa-banner strong { font-size: 1.6rem; color: #FCA5A5; }
+
+    /* Layout */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--inha-blue); color: #fff;
+      padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions button { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.3); }
+    .header-actions button:hover { background: rgba(255,255,255,.24); }
+
+    .container { max-width: 1240px; margin: 18px auto; padding: 0 16px 40px; }
+    .hud {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat .label { font-size: .78rem; color: var(--muted); }
+    .stat .val { font-size: 1.22rem; font-weight: 700; margin-top: 2px; }
+    .bar { height: 6px; background: #E5E7EB; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar > i { display: block; height: 100%; background: var(--inha-blue); }
+
+    .main-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .cut-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    }
+    .coach-box {
+      background: var(--inha-light); border-left: 4px solid var(--inha-blue);
+      border-radius: 10px; padding: 12px; font-size: .9rem; margin-top: 12px;
+    }
+    .step-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: .88rem; }
+    .step-list li { display: flex; justify-content: space-between; padding: 6px 8px; background: #F9FAFB; border-radius: 8px; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs button.active { background: var(--inha-blue); color: #fff; border-color: var(--inha-blue); font-weight: 600; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; background: #fff;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .pill {
+      display: inline-block; font-size: .74rem; padding: 2px 8px; border-radius: 999px;
+      background: var(--inha-light); color: var(--inha-dark); font-weight: 600; margin-bottom: 6px;
+    }
+    .meta { font-size: .83rem; color: var(--muted); margin: 6px 0; }
+    .card-actions { display: flex; gap: 6px; margin-top: 10px; }
+
+    .log-box {
+      margin-top: 14px; max-height: 190px; overflow-y: auto;
+      background: #0F172A; color: #E2E8F0; border-radius: 12px;
+      padding: 12px; font-size: .85rem;
+    }
+    .log-box div { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15,23,42,.58); display: none;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 540px; background: #fff; border-radius: 18px;
+      padding: 22px; max-height: 88vh; overflow-y: auto;
+    }
+    .choice-list { display: grid; gap: 8px; margin-top: 12px; }
+    .rel-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1학년 회상 오프닝 -->
+  <div id="introOverlay">
+    <div class="intro-box">
+      <div class="intro-badge">INHA CTL 홍보 키우기 게임</div>
+      <h2 style="margin:0 0 6px; font-size:1.6rem;">CTL 역전 프로젝트: 인하 캠퍼스 키우기</h2>
+      <p style="margin:0; opacity:.9;">1학년을 돌아보니 남은 건 추억뿐… 이제 CTL과 함께 학점과 청춘을 역전할 시간입니다.</p>
+      <div class="cut-grid">
+        <div class="cut-card">
+          <div class="emoji">🍻</div>
+          <strong>동기들과 놀고 술자리</strong>
+          <p style="margin:4px 0 0; font-size:.86rem; opacity:.85;">MT·주점·축제 풀참으로 밤을 지새웠던 1학년.</p>
+        </div>
+        <div class="cut-card">
+          <div class="emoji">😴</div>
+          <strong>수업 시간 취침</strong>
+          <p style="margin:4px 0 0; font-size:.86rem; opacity:.85;">알람을 끄고 강의실 뒤에서 기절하던 나날.</p>
+        </div>
+        <div class="cut-card">
+          <div class="emoji">📉</div>
+          <strong>성적표 충격</strong>
+          <p style="margin:4px 0 0; font-size:.86rem; opacity:.85;">경고 턱걸이 성적 앞에서 정신이 번쩍!</p>
+        </div>
+      </div>
+      <div class="gpa-banner">
+        <div>1학년 1학기 <strong>2.00</strong></div>
+        <div>1학년 2학기 <strong>2.00</strong></div>
+        <div>목표 <strong>4.0+ &amp; 장학금</strong></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="primary" onclick="startGame('1학기')">1학기부터 역전 시작</button>
+        <button onclick="startGame('2학기')">2학기부터 역전 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <h1>🎓 CTL 역전 프로젝트: 인하 캠퍼스 키우기</h1>
+    <div class="header-actions">
+      <button onclick="openCatalog()">CTL 도감</button>
+      <button onclick="exportSave()">MY CTL 내보내기</button>
+      <button onclick="resetGame()">초기화</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hud" id="hud"></div>
+
+    <div class="main-grid">
+      <aside class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="periodLabel">2학년 1학기 · 1주차</strong>
+          <span class="pill" id="phasePill" style="margin:0;">학기 중</span>
+        </div>
+        <p class="meta" id="weekNotice">매주 생활비 10만원이 자동 차감됩니다.</p>
+
+        <div style="margin-top:10px;">
+          <strong>3Step 디딤돌 장학금 트래커</strong>
+          <ul class="step-list" id="stepList"></ul>
+        </div>
+
+        <div class="coach-box">
+          <strong>🤖 AI 학습 코치</strong>
+          <p id="coachText" style="margin:4px 0 0;">학습유형진단으로 시작해 나만의 공부 루트를 잡아보세요.</p>
+        </div>
+
+        <div style="margin-top:14px; display:grid; gap:8px;">
+          <button class="accent" id="nextTurnBtn" onclick="advanceTurn()">다음 주로 넘어가기 →</button>
+        </div>
+
+        <div class="log-box" id="logBox"></div>
+      </aside>
+
+      <section class="panel">
+        <div class="tabs" id="tabs"></div>
+        <div class="cards" id="cardGrid"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 공용 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'inha_ctl_game_v1';
+    const WEEKLY_LIVING_COST = 10; // 만원
+
+    const CTL_PROGRAMS = [
+      { id:'type', cat:'CTL', name:'학습유형진단', desc:'U&I 검사로 학습성격과 로드맵을 진단합니다.', ap:2, study:5, eff:6, mental:2, money:0, mileage:1, step:1, info:'매 학기 상시 운영 · 비교과 마일리지 1점 · 3Step 1단계 충족' },
+      { id:'scholar', cat:'CTL', name:'인하스콜라특강', desc:'진단·1:1 심층상담·플래너로 학업 복귀를 지원합니다.', ap:3, study:12, eff:7, mental:4, money:0, mileage:2, step:0, info:'학사경고 복귀 통합지원 · 1:1 심층상담 및 플래너 코칭' },
+      { id:'run', cat:'CTL', name:'런! 런! 챌린지', desc:'6회기 멘토링으로 동기·목표·메타인지·시간관리를 다집니다.', ap:3, study:9, eff:9, mental:5, money:0, mileage:2, step:0, info:'학사경고 예방 및 2.5 미만 위험군 집중 멘토링' },
+      { id:'changeup', cat:'CTL', name:'인하 Change UP 멘토링', desc:'학업소수자·복학생·전과생 대상 학습공동체입니다.', ap:3, study:8, eff:6, mental:8, money:5, mileage:4, step:2, rel:'멘토·튜터', info:'1학기 운영 · 마일리지 4점 · 3Step 2단계 충족' },
+      { id:'riseup', cat:'CTL', name:'Rise Up 신입생 멘토링', desc:'캠퍼스 적응과 기초 학습 습관을 돕는 멘토링입니다.', ap:2, study:6, eff:5, mental:7, money:0, mileage:2, step:0, rel:'멘토·튜터', info:'2학기 초 운영 · 적응 및 학습 코칭' },
+      { id:'tutor', cat:'CTL', name:'인하튜터링', desc:'튜터·튜티 매칭으로 전공 기초를 함께 돌파합니다.', ap:3, study:11, eff:7, mental:5, money:6, mileage:4, step:2, rel:'멘토·튜터', info:'매 학기 운영 · 마일리지 4점 · 활동 장학금 연계' },
+      { id:'global_tutor', cat:'CTL', name:'인하 글로벌 튜터링', desc:'유학생과 함께 배우며 시야를 넓히는 튜터링입니다.', ap:3
